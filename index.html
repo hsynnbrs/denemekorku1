@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>KARANLIK — 3D Korku</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div id="vignette"></div>
+<div id="crosshair" class="hidden"></div>
+<div id="hud" class="hidden">
+  <div><span class="lbl">FENER</span> <span class="val" id="hudLight">AÇIK</span></div>
+  <div><span class="lbl">PİL</span> <span class="val" id="hudBattery">100%</span></div>
+  <div><span class="lbl">DAYANIKLILIK</span> <span class="val" id="hudStamina">100</span></div>
+  <div><span class="lbl">KALAN</span> <span class="val" id="hudAlive">—</span></div>
+  <div><span class="lbl">AKIL</span> <span class="val" id="hudSanity">100</span></div>
+  <div><span class="lbl">ROL</span> <span class="val" id="hudRole">—</span></div>
+  <div><span class="lbl">EŞYA</span> <span class="val" id="hudItems">—</span></div>
+  <div id="hudQuest"></div>
+</div>
+<div id="roomInfo" class="hidden">
+  <div>ODA KODU</div>
+  <div class="code" id="roomCodeDisplay">------</div>
+  <div id="roomCount">0 / 6</div>
+  <div><button id="copyInvite" class="mini">DAVET KOPYALA</button></div>
+</div>
+<div id="players" class="hidden"></div>
+<div id="spectate" class="hidden"></div>
+<div id="msg"></div>
+<div id="marks" class="hidden"></div>
+<div id="hidePrompt" class="hidden">[E] SAKLAN</div>
+<div id="voiceBar" class="hidden">
+  <button id="voiceBtn" class="voiceBtn">🎤 KAPALI</button>
+  <span id="voiceHint">V: bas-konuş</span>
+</div>
+<div id="mobileControls" class="hidden">
+  <div id="joyBase"><div id="joyKnob"></div></div>
+  <div id="mobileBtns">
+    <button class="mBtn" data-key="KeyF">F</button>
+    <button class="mBtn" data-key="KeyC">C</button>
+    <button class="mBtn" data-key="KeyE">E</button>
+    <button class="mBtn" data-key="KeyQ">Q</button>
+    <button class="mBtn" data-key="KeyR">R</button>
+  </div>
+</div>
+<div id="photoMode" class="hidden">
+  <div class="photoBar">
+    <button id="photoShot">📷 ÇEK</button>
+    <button id="photoExit">ÇIK</button>
+    <span>WASD · Fare · F: filtre</span>
+  </div>
+</div>
+
+<div id="login">
+  <div class="loginBg"></div>
+  <div class="loginContent">
+    <div class="logoWrap">
+      <h1>KARANLIK</h1>
+      <div class="logoGlow"></div>
+    </div>
+    <div class="tag">3D ÇOK OYUNCULU KORKU</div>
+    <div class="field"><label>KULLANICI ADI</label><input id="usernameInput" placeholder="ADIN" maxlength="16" autocomplete="off"></div>
+    <div class="row">
+      <div class="field"><label>ODA KODU</label><input id="roomCodeInput" placeholder="KOD" maxlength="6" autocomplete="off"></div>
+      <button id="joinBtn" style="align-self:flex-end">KATIL</button>
+    </div>
+    <div class="field"><label>ŞİFRE (opsiyonel)</label><input id="roomPassInput" placeholder="—" maxlength="16" autocomplete="off"></div>
+    <button id="createBtn">ODA OLUŞTUR</button>
+    <div class="or">— veya —</div>
+    <button id="soloBtn" class="secondary">TEK BAŞINA OYNA</button>
+    <button id="storyBtn" class="secondary">HİKAYE MODU</button>
+    <div class="row2">
+      <button id="settingsBtn" class="secondary small">AYARLAR</button>
+      <button id="questsBtn" class="secondary small">GÖREVLER</button>
+      <button id="leaderBtn" class="secondary small">LİDERLER</button>
+      <button id="collectionBtn" class="secondary small">KOLEKSİYON</button>
+    </div>
+    <div id="status"></div>
+    <div id="loginStats"></div>
+  </div>
+</div>
+
+<div id="mapSelect" class="hidden">
+  <h2>HARİTA SEÇ</h2>
+  <div class="sub">KORKUNUN YERİNİ BELİRLE</div>
+  <div id="modeRow">
+    <span class="modeLbl">MOD:</span>
+    <button class="modeBtn selected" data-mode="classic">KLASİK</button>
+    <button class="modeBtn" data-mode="hide">SAKLAMBAÇ</button>
+    <button class="modeBtn" data-mode="survive">HAYATTA KAL</button>
+  </div>
+  <div id="mapGrid"></div>
+  <button id="startMapBtn" disabled>BAŞLA</button>
+  <button id="backToLogin" class="back">← GERİ</button>
+</div>
+
+<div id="settings" class="hidden">
+  <h2>AYARLAR</h2>
+  <div class="setRow"><label>SES</label><input type="range" id="setVolume" min="0" max="100" value="70"></div>
+  <div class="setRow"><label>FARE HASSASİYETİ</label><input type="range" id="setSens" min="1" max="10" value="5"></div>
+  <div class="setRow"><label>FOV</label><input type="range" id="setFov" min="60" max="100" value="72"></div>
+  <div class="setRow"><label>GRAFİK</label><select id="setQuality"><option value="low">DÜŞÜK</option><option value="med" selected>ORTA</option><option value="high">YÜKSEK</option></select></div>
+  <button id="settingsClose">KAPAT</button>
+</div>
+
+<div id="questsPanel" class="hidden">
+  <h2>GÖREVLER</h2>
+  <div id="questList"></div>
+  <button id="questsClose">KAPAT</button>
+</div>
+
+<div id="leaderboard" class="hidden">
+  <h2>LİDERLİK TABLOSU</h2>
+  <div id="lbList"></div>
+  <button id="lbClose">KAPAT</button>
+</div>
+
+<div id="collection" class="hidden">
+  <h2>KOLEKSİYON</h2>
+  <div id="collList"></div>
+  <button id="collClose">KAPAT</button>
+</div>
+
+<div id="endScreen" class="hidden">
+  <h2 id="endTitle"></h2>
+  <div class="detail" id="endDetail"></div>
+  <div id="endStats"></div>
+  <button id="endBtn">ANA MENÜYE DÖN</button>
+</div>
+
+<div id="eggMsg" class="hidden"></div>
+<div id="storyOverlay" class="hidden">
+  <div class="storyBox">
+    <div class="storyTitle"></div>
+    <div class="storyText"></div>
+    <button class="storyBtn"></button>
+  </div>
+</div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="config.js"></script>
+<script src="audio.js"></script>
+<script src="world.js"></script>
+<script src="player.js"></script>
+<script src="net.js"></script>
+<script src="ui.js"></script>
+<script src="story.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
